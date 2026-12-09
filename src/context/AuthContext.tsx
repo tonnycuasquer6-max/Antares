@@ -9,10 +9,10 @@ export const AuthProvider = ({
   children: ReactNode; 
   value: AuthContextType 
 }) => {
-  const { user, userRole, setShowLoginModal } = value;
+  const { user, userRole, isGuest, setShowLoginModal, openRegistration, continueAsGuest } = value;
   const stableValue = useMemo(
-    () => ({ user, userRole, setShowLoginModal }),
-    [user, userRole, setShowLoginModal]
+    () => ({ user, userRole, isGuest, setShowLoginModal, openRegistration, continueAsGuest }),
+    [user, userRole, isGuest, setShowLoginModal, openRegistration, continueAsGuest]
   );
 
   return (

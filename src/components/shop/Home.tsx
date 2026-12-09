@@ -5,10 +5,10 @@ interface HomeProps {
 }
 
 export default function Home({ onNavigate }: HomeProps) {
-  const { user, setShowLoginModal } = useAuth();
+  const { user, isGuest, setShowLoginModal } = useAuth();
 
   const handleNavigation = (category: string) => {
-    if (!user) {
+    if (!user && !isGuest) {
       setShowLoginModal(true);
     } else {
       onNavigate(category);

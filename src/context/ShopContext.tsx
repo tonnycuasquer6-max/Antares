@@ -78,13 +78,18 @@ const persistHiddenItems = (items: string[]) => {
 };
 
 export const ShopProvider = ({ children }: { children: ReactNode }) => {
-  const { userRole } = useAuth();
+  const { userRole, isGuest } = useAuth();
   const [productos, setProductos] = useState<Product[]>([]);
   const [carrito, setCarrito] = useState<CartItem[]>([]);
   const [favoritos, setFavoritos] = useState<(string | number)[]>([]);
   const [hiddenItems, setHiddenItems] = useState<string[]>(() => readStoredHiddenItems());
   const [stars, setStars] = useState<Star[]>([]);
   const [cartPulse, setCartPulse] = useState(false);
+  const [guestNotice, setGuestNotice] = useState(false);
+
+  useEffect(() => {
+    if (!isGuest) setGuestNotice(false);
+  }, [isGuest]);
 
   const fetchProductos = useCallback(async () => {
     const { data, error } = await queryProductos(userRole === 'admin');
@@ -167,6 +172,7 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const agregarAlCarrito = useCallback((producto: Product, tallasSeleccionadas: string[], e?: React.MouseEvent, cantidad = 1, cantidadesPorTalla: Record<string, number> = {}) => {
+    if (isGuest) setGuestNotice(true);
     if (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -201,7 +207,9 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
       }
       return newCart;
     });
-  }, [triggerStarAnimation]);
+  }, [isGuest, triggerStarAnimation]);
+
+  const dismissGuestNotice = useCallback(() => setGuestNotice(false), []);
 
   const updateCantidad = useCallback((id: string | number, tallaSeleccionada: string | undefined, delta: number) => {
     setCarrito(prev => prev.map(item => {
@@ -224,14 +232,14 @@ export const ShopProvider = ({ children }: { children: ReactNode }) => {
     carrito, setCarrito,
     favoritos, setFavoritos,
     hiddenItems, setHiddenItems,
-    stars, cartPulse,
+    stars, cartPulse, guestNotice, dismissGuestNotice,
     tallasDisponibles: TALLAS_DISPONIBLES,
     estructuraCatalogo: ESTRUCTURA_CATALOGO,
     subcategoriasJoyeria: SUBCATEGORIAS_JOYERIA,
     parseTallasseguro, triggerStarAnimation, agregarAlCarrito, updateCantidad, toggleFavorito, fetchProductos
   }), [
-    productos, carrito, favoritos, hiddenItems, stars, cartPulse,
-    fetchProductos, triggerStarAnimation, agregarAlCarrito, updateCantidad, toggleFavorito
+    productos, carrito, favoritos, hiddenItems, stars, cartPulse, guestNotice,
+    fetchProductos, triggerStarAnimation, agregarAlCarrito, updateCantidad, toggleFavorito, dismissGuestNotice
   ]);
 
   return (

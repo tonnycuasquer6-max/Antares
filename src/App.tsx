@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect, useRef, useMemo } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { supabase, areSupabaseCredentialsSet } from './services/supabase';
 import type { User } from './types';
 
@@ -20,27 +20,45 @@ const UserProfile = lazy(() => import('./components/profile/UserProfile'));
 const UserMeasurements = lazy(() => import('./components/profile/UserMeasurements'));
 const AdminInventory = lazy(() => import('./components/admin/AdminInventory'));
 const AdminOrders = lazy(() => import('./components/admin/AdminOrders'));
+const AdminCosting = lazy(() => import('./components/admin/AdminCosting'));
 const Auth = lazy(() => import('./components/auth/Auth'));
 
 export default function App() {
   const [activeView, setActiveView] = useState<string>(() => localStorage.getItem('antares_active_view') || 'home');
   const [activeCategory, setActiveCategory] = useState<string>(() => localStorage.getItem('antares_active_category') || '');
   const [showLoginModal, setShowLoginModal] = useState<boolean>(false);
+  const [authInitialIsLogin, setAuthInitialIsLogin] = useState(true);
   const [userRole, setUserRole] = useState<string>('cliente');
   const [user, setUser] = useState<User | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const openRegistration = useCallback(() => {
+    setAuthInitialIsLogin(false);
+    setShowLoginModal(true);
+  }, []);
+  const updateLoginModal = useCallback((show: boolean) => {
+    if (show) setAuthInitialIsLogin(true);
+    setShowLoginModal(show);
+  }, []);
+  const continueAsGuest = useCallback(() => {
+    setIsGuest(true);
+    setUserRole('cliente');
+    setAuthInitialIsLogin(true);
+    setShowLoginModal(false);
+  }, []);
   const authContextValue = useMemo(
-    () => ({ user, userRole, setShowLoginModal }),
-    [user, userRole]
+    () => ({ user, userRole, isGuest, setShowLoginModal: updateLoginModal, openRegistration, continueAsGuest }),
+    [user, userRole, isGuest, updateLoginModal, openRegistration, continueAsGuest]
   );
-  const isAdminPanel = userRole === 'admin' && ['pedidos', 'inventario'].includes(activeView);
+  const isAdminPanel = userRole === 'admin' && ['pedidos', 'inventario', 'costeo'].includes(activeView);
   const sessionVersion = useRef(0);
   const activeSessionUserId = useRef<string | null | undefined>(undefined);
   const authListenerActive = useRef(false);
 
-  const handleUserSession = async (currentUser: User | null) => {
+  const handleUserSession = async (currentUser: User | null, signedOut: boolean) => {
     if (!authListenerActive.current) return;
     const userId = currentUser?.id ?? null;
     setUser(currentUser);
+    if (currentUser || signedOut) setIsGuest(false);
     if (activeSessionUserId.current === userId) return;
 
     activeSessionUserId.current = userId;
@@ -72,7 +90,7 @@ export default function App() {
     let timeoutId: number | undefined;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       timeoutId = window.setTimeout(() => {
-        if (authListenerActive.current) void handleUserSession(session?.user ?? null);
+        if (authListenerActive.current) void handleUserSession(session?.user ?? null, _event === 'SIGNED_OUT');
       }, 0);
     });
 
@@ -129,7 +147,9 @@ export default function App() {
       case 'inventario':
         return userRole === 'admin' ? <AdminInventory /> : <Home onNavigate={setActiveView} />;
       case 'pedidos':
-        return <AdminOrders userRole={userRole} />;
+        return userRole === 'admin' ? <AdminOrders userRole={userRole} /> : <Home onNavigate={setActiveView} />;
+      case 'costeo':
+        return userRole === 'admin' ? <AdminCosting /> : <Home onNavigate={setActiveView} />;
       case 'deseos':
         return <ProductGallery category="deseos" userRole={userRole} />;
       default:
@@ -165,7 +185,7 @@ export default function App() {
 
           {showLoginModal && (
             <Suspense fallback={<div className="fixed inset-0 z-[9999] grid place-items-center bg-black/80 text-xs uppercase tracking-[0.2em] text-white/60" role="status">Cargando...</div>}>
-              <Auth onClose={() => setShowLoginModal(false)} />
+              <Auth initialIsLogin={authInitialIsLogin} onClose={() => setShowLoginModal(false)} />
             </Suspense>
           )}
         </div>

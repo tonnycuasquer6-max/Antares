@@ -523,7 +523,7 @@ export default function AdminInventory() {
 
       <BulkProductForm onSaved={products => setProductos(current => [...products, ...current])} />
       
-      <div className="glass-panel p-4 md:p-8 w-full overflow-x-auto mb-16 rounded-sm">
+      <div className="glass-panel inventory-glass-panel p-4 md:p-8 w-full overflow-x-auto mb-16 rounded-sm">
         <h3 className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-gray-400 mb-6 drop-shadow-md">Stock Disponible (Proyección)</h3>
         <div className="min-w-[1000px]">
           <div className="grid grid-cols-8 gap-4 text-[10px] md:text-xs tracking-[0.3em] uppercase text-gray-500 border-b border-white/10 pb-4 mb-4 font-bold text-center">
@@ -594,7 +594,7 @@ export default function AdminInventory() {
         </div>
       </div>
 
-      <div className="glass-panel p-4 md:p-8 w-full overflow-x-auto rounded-sm">
+      <div className="glass-panel inventory-glass-panel p-4 md:p-8 w-full overflow-x-auto md:overflow-x-visible rounded-sm">
         <h3 className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-white mb-6 drop-shadow-md">Dashboard Financiero · Historial de Ventas</h3>
         {errorVentas && <p role="alert" className="mb-4 text-xs text-red-400">{errorVentas}</p>}
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -653,7 +653,7 @@ export default function AdminInventory() {
             { label: 'Costo de mercancía', value: resumenVentas.costo, Icon: Package, detail: 'COGS · costo base' },
             { label: 'Ganancia neta total', value: resumenVentas.gananciaNeta, Icon: TrendingUp, detail: 'Ingresos menos costos' }
           ].map(({ label, value, Icon, detail }) => (
-            <article key={label} className="glass-panel rounded-sm border border-white/5 bg-white/[0.03] p-4 md:p-5">
+            <article key={label} className="glass-panel inventory-metric-panel rounded-sm p-4 md:p-5">
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500">{label}</p>
                 <Icon size={16} aria-hidden="true" className="text-[#a8b8d0]" />
@@ -662,7 +662,7 @@ export default function AdminInventory() {
               <p className="mt-2 text-[9px] uppercase tracking-[0.15em] text-gray-600">{detail}</p>
             </article>
           ))}
-          <article className="glass-panel rounded-sm border border-white/5 bg-white/[0.03] p-4 md:p-5">
+          <article className="glass-panel inventory-metric-panel rounded-sm p-4 md:p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500">Margen de rentabilidad</p>
               <Percent size={16} aria-hidden="true" className="text-[#a8b8d0]" />
@@ -670,7 +670,7 @@ export default function AdminInventory() {
             <p className="text-xl font-bold tracking-wide text-white md:text-2xl">{formatPercentage.format(resumenVentas.margen)}</p>
             <p className="mt-2 text-[9px] uppercase tracking-[0.15em] text-gray-600">Ganancia sobre ingresos · sin retiros</p>
           </article>
-          <article className="glass-panel rounded-sm border border-white/5 bg-white/[0.03] p-4 md:p-5">
+          <article className="glass-panel inventory-metric-panel rounded-sm p-4 md:p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500">Capital Admin</p>
               <DollarSign size={16} aria-hidden="true" className="text-[#a8b8d0]" />
@@ -678,7 +678,7 @@ export default function AdminInventory() {
             <p className="text-xl font-bold tracking-wide text-white md:text-2xl">{formatCurrency.format(distribucionCapital.admin)}</p>
             <p className="mt-2 text-[9px] uppercase tracking-[0.15em] text-gray-600">Incluye la parte admin de los retiros</p>
           </article>
-          <article className="glass-panel rounded-sm border border-white/5 bg-white/[0.03] p-4 md:p-5">
+          <article className="glass-panel inventory-metric-panel rounded-sm p-4 md:p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-500">Capital Inversionista</p>
               <button
@@ -744,17 +744,20 @@ export default function AdminInventory() {
           </div>
         </section>}
 
-        <div className="min-w-[1450px]">
-          <div className="grid grid-cols-9 gap-4 text-[10px] md:text-xs tracking-[0.3em] uppercase text-gray-500 border-b border-white/10 pb-4 mb-4 font-bold text-center">
-            <div className="col-span-2 text-left pl-4">Pieza Vendida</div>
-            <div>Fecha</div>
-            <div>Talla</div>
-            <div>ID de Pedido</div>
-            <div>Costo</div>
-            <div>PVP</div>
-            <div>Ganancia Neta</div>
-            <div>Margen %</div>
-          </div>
+        <table className="w-full table-fixed border-collapse">
+          <thead className="border-b border-white/10 text-[12px] tracking-wide uppercase text-gray-500">
+            <tr className="font-bold">
+              <th className="w-[28%] px-2 py-3 text-left">Pieza Vendida</th>
+              <th className="w-[12%] px-2 py-3 text-center">Fecha</th>
+              <th className="w-[7%] px-2 py-3 text-center">Talla</th>
+              <th className="w-[13%] px-2 py-3 text-center">ID de Pedido</th>
+              <th className="w-[9%] px-2 py-3 text-center">Costo</th>
+              <th className="w-[9%] px-2 py-3 text-center">PVP</th>
+              <th className="w-[12%] px-2 py-3 text-center">Ganancia Neta</th>
+              <th className="w-[10%] px-2 py-3 text-center">Margen %</th>
+            </tr>
+          </thead>
+          <tbody className="text-sm text-white">
           {ventasFiltradas.map(item => {
             const ganancia = (item.precio - item.costo) * item.cantidad;
             const margen = item.precio === 0 ? 0 : (item.precio - item.costo) / item.precio;
@@ -764,12 +767,13 @@ export default function AdminInventory() {
               : fechaVenta;
             const fecha = fechaFormateada ? formatDate.format(fechaFormateada) : '-';
             return (
-              <div key={item.clave} className="grid grid-cols-9 gap-4 text-[10px] md:text-xs tracking-[0.1em] text-white border-b border-white/5 py-4 items-center text-center hover:bg-white/5 transition-colors duration-300 px-4 rounded-sm">
-                <div className="col-span-2 flex items-center gap-4 text-left">
+              <tr key={item.clave} className="border-b border-white/[0.06] bg-black/15 transition-colors duration-300 hover:bg-black/30">
+                <td className="px-2 py-3 text-left align-middle">
+                  <div className="flex min-w-0 items-center gap-2">
                   <img loading="lazy" decoding="async" src={item.imagen_url ? optimizeCloudinaryUrl(item.imagen_url, 200) : undefined} alt={item.titulo} className="w-20 h-20 shrink-0 object-cover bg-neutral-900/40 rounded-md shadow-inner p-1 opacity-70 filter grayscale hover:grayscale-0 transition-all" />
-                  <div className="flex flex-col truncate">
+                  <div className="flex min-w-0 flex-col">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="uppercase truncate text-gray-300 font-bold">{item.titulo}</span>
+                      <span className="uppercase break-words text-gray-300 font-bold">{item.titulo}</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -786,23 +790,27 @@ export default function AdminInventory() {
                     </div>
                     <span className="text-[8px] text-gray-500 uppercase mt-1 truncate tracking-[0.2em]">{item.categoria}{item.cantidad > 1 ? ` · ${item.cantidad} unidades` : ''}</span>
                   </div>
-                </div>
-                <div className="text-gray-400">{fecha}</div>
-                <div className="text-white/80 font-bold">{item.talla_especifica}</div>
-                <div className="text-gray-400">{item.pedidoId === undefined ? 'Venta manual' : `#${item.pedidoId}`}</div>
-                <div className="text-gray-400">{formatCurrency.format(item.costo)}</div>
-                <div className="text-white font-bold drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]">{formatCurrency.format(item.precio)}</div>
-                <div className="text-[#a8b8d0] font-bold drop-shadow-[0_0_8px_rgba(168,184,208,0.5)]">{ganancia >= 0 ? '+' : ''}{formatCurrency.format(ganancia)}</div>
-                <div className={margen < 0.3 ? 'font-bold text-amber-300/80' : 'font-bold text-emerald-300/80'}>{formatPercentage.format(margen)}</div>
-              </div>
+                  </div>
+                </td>
+                <td className="px-2 py-3 text-center align-middle text-gray-400">{fecha}</td>
+                <td className="px-2 py-3 text-center align-middle font-bold text-white/80">{item.talla_especifica}</td>
+                <td className="px-2 py-3 text-center align-middle text-gray-400">{item.pedidoId === undefined ? 'Venta manual' : `#${item.pedidoId}`}</td>
+                <td className="px-2 py-3 text-center align-middle text-gray-400">{formatCurrency.format(item.costo)}</td>
+                <td className="px-2 py-3 text-center align-middle text-[15px] font-bold text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]">{formatCurrency.format(item.precio)}</td>
+                <td className="px-2 py-3 text-center align-middle text-[15px] font-bold text-[#a8b8d0] drop-shadow-[0_0_8px_rgba(168,184,208,0.5)]">{ganancia >= 0 ? '+' : ''}{formatCurrency.format(ganancia)}</td>
+                <td className={`px-2 py-3 text-center align-middle ${margen < 0.3 ? 'font-bold text-amber-300/80' : 'font-bold text-emerald-300/80'}`}>{formatPercentage.format(margen)}</td>
+              </tr>
             );
           })}
           {ventasFiltradas.length === 0 && (
-            <p className="py-10 text-center text-xs uppercase tracking-[0.15em] text-gray-500">
-              No hay ventas para los filtros seleccionados.
-            </p>
+            <tr>
+              <td colSpan={8} className="px-2 py-10 text-center text-xs uppercase tracking-[0.15em] text-gray-500">
+                No hay ventas para los filtros seleccionados.
+              </td>
+            </tr>
           )}
-        </div>
+          </tbody>
+        </table>
       </div>
 
       {ventaPorDeshacer && createPortal(

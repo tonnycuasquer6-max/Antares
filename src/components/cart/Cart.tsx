@@ -23,7 +23,7 @@ const calcularTarifaEnvio = (distanciaKm: number) => {
 };
 
 export default function Cart() {
-  const { user, setShowLoginModal } = useAuth();
+  const { user, isGuest, setShowLoginModal, openRegistration } = useAuth();
   const { carrito, setCarrito, updateCantidad } = useShop();
   const mapRef = useRef<MapRef>(null);
 
@@ -49,6 +49,7 @@ export default function Cart() {
   };
 
   const handleContinuarCheckout = () => {
+    if (isGuest) return;
     if (envioConfig.tipo === 'domicilio' && !ubicacionEntrega) {
       alert('Selecciona la ubicación de entrega en el mapa para calcular el envío.');
       return;
@@ -80,6 +81,7 @@ export default function Cart() {
 
   const enviarPedidoWhatsApp = async (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
+    if (isGuest) return;
     if (!user) {
       alert('Inicia sesión para registrar tu pedido.');
       setShowLoginModal(true);
@@ -145,6 +147,15 @@ export default function Cart() {
   return (
     <section className="container mx-auto px-2 md:px-4 py-8 md:py-16 flex-grow animate-fade-in w-full max-w-4xl relative z-10">
       <h2 className="text-[14px] tracking-[0.4em] uppercase text-white mb-12 text-center border-b border-white/10 pb-4 md:pb-6 drop-shadow-md">Su Selección</h2>
+
+      {isGuest && (
+        <div role="alert" className="mb-6 flex flex-col items-center gap-3 border border-white/20 bg-black/60 p-5 text-center">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white">Para completar el pedido necesitas registrarte</p>
+          <button type="button" onClick={openRegistration} className="border-b border-white/40 bg-transparent pb-1 text-[9px] uppercase tracking-[0.2em] text-gray-300 transition-colors hover:text-white">
+            Registrarse
+          </button>
+        </div>
+      )}
       
       {carrito.length === 0 ? (
         <p className="text-gray-500 tracking-[0.2em] uppercase text-[12px] text-center py-10 bg-black/40 backdrop-blur-md rounded-sm border border-white/5">
@@ -229,12 +240,14 @@ export default function Cart() {
               </div>
               
               <div className="flex justify-center mt-10 md:mt-16">
-                <button 
-                  onClick={handleContinuarCheckout} 
-                  className="text-black text-[10px] font-bold tracking-[0.3em] uppercase px-8 md:px-10 py-4 md:py-5 bg-white hover:bg-gray-300 transition-all duration-300 cursor-pointer outline-none border-none shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] w-full sm:w-auto rounded-sm"
-                >
-                  {envioConfig.tipo === 'domicilio' ? 'Continuar al Pago' : 'Finalizar Pedido vía WhatsApp'}
-                </button>
+                {!isGuest && (
+                  <button 
+                    onClick={handleContinuarCheckout} 
+                    className="text-black text-[10px] font-bold tracking-[0.3em] uppercase px-8 md:px-10 py-4 md:py-5 bg-white hover:bg-gray-300 transition-all duration-300 cursor-pointer outline-none border-none shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] w-full sm:w-auto rounded-sm"
+                  >
+                    {envioConfig.tipo === 'domicilio' ? 'Continuar al Pago' : 'Finalizar Pedido vía WhatsApp'}
+                  </button>
+                )}
               </div>
             </>
           )}
@@ -312,13 +325,15 @@ export default function Cart() {
                  />
               </div>
 
-              <button 
-                onClick={enviarPedidoWhatsApp} 
-                disabled={isUploading}
-                className={`mt-12 text-[10px] font-bold tracking-[0.3em] uppercase px-10 py-5 transition-all duration-300 cursor-pointer outline-none border shadow-xl w-full sm:w-auto rounded-sm ${isUploading ? 'bg-black/20 text-gray-500 border-white/10 cursor-not-allowed' : 'bg-transparent text-white border-white hover:bg-white hover:text-black hover:shadow-[0_0_20px_rgba(255,255,255,0.4)]'}`}
-              >
-                {isUploading ? 'Procesando Transacción...' : 'Enviar Pedido vía WhatsApp'}
-              </button>
+              {!isGuest && (
+                <button 
+                  onClick={enviarPedidoWhatsApp} 
+                  disabled={isUploading}
+                  className={`mt-12 text-[10px] font-bold tracking-[0.3em] uppercase px-10 py-5 transition-all duration-300 cursor-pointer outline-none border shadow-xl w-full sm:w-auto rounded-sm ${isUploading ? 'bg-black/20 text-gray-500 border-white/10 cursor-not-allowed' : 'bg-transparent text-white border-white hover:bg-white hover:text-black hover:shadow-[0_0_20px_rgba(255,255,255,0.4)]'}`}
+                >
+                  {isUploading ? 'Procesando Transacción...' : 'Enviar Pedido vía WhatsApp'}
+                </button>
+              )}
             </div>
           )}
 

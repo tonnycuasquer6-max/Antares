@@ -12,9 +12,10 @@ interface HeaderProps {
 }
 
 export default function Header({ activeView, setActiveView, setActiveCategory }: HeaderProps) {
-  const { user, userRole, setShowLoginModal } = useAuth();
-  const { carrito, cartPulse, favoritos, estructuraCatalogo, hiddenItems } = useShop();
-  const isAdminPanel = userRole === 'admin' && ['pedidos', 'inventario'].includes(activeView);
+  const { user, userRole, isGuest, setShowLoginModal, openRegistration } = useAuth();
+  const { carrito, cartPulse, favoritos, estructuraCatalogo, hiddenItems, guestNotice, dismissGuestNotice } = useShop();
+  const hasCustomerAccess = Boolean(user) || isGuest;
+  const isAdminPanel = userRole === 'admin' && ['pedidos', 'inventario', 'costeo'].includes(activeView);
   
   const [menuAbierto, setMenuAbierto] = useState<string | null>(null);
   const [menuUsuarioActivo, setMenuUsuarioActivo] = useState(false);
@@ -102,7 +103,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
     <header ref={headerRef} onPointerLeave={handleHeaderPointerLeave} className={`site-header screen-only ${isAdminPanel ? 'relative' : 'fixed top-0 left-0'} w-full h-auto flex flex-col items-center glass-panel z-[100] pt-2 px-4 sm:px-6 md:px-8 transition-all duration-500`}>
       
       {/* BotÃ³n Volver */}
-      {user && activeView !== 'home' && (
+      {hasCustomerAccess && activeView !== 'home' && (
         <button 
           onClick={() => setActiveView('home')} 
           className="absolute top-6 left-4 md:left-12 flex items-center gap-1.5 text-white/70 hover:text-white transition-all cursor-pointer bg-transparent border-none outline-none z-50 text-[10px] md:text-xs tracking-[0.2em] uppercase"
@@ -113,7 +114,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
       )}
 
       {/* MenÃº de Usuario y Carrito */}
-      {user ? (
+      {hasCustomerAccess ? (
         <div className="absolute top-6 right-4 md:right-12 flex items-center gap-4 md:gap-6 z-[100]">
 
           {userRole !== 'admin' && (
@@ -139,19 +140,28 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
       {/* Logo */}
       <img src={logo} alt="ANTARES" fetchPriority="high" decoding="async" onClick={() => setActiveView('home')} className="h-14 sm:h-16 md:h-20 max-w-[52vw] w-auto mt-2 mb-0 z-[100] cursor-pointer drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105 transition-transform duration-500" />
 
-      {!user && (
+      {!user && !isGuest && (
         <button onClick={() => setShowLoginModal(true)} aria-label="Iniciar sesiÃ³n" className="text-white hover:text-gray-400 transition-colors p-0 mb-3 bg-transparent border-none outline-none cursor-pointer z-[100]">
           <svg stroke="currentColor" fill="none" strokeWidth="1.5" viewBox="0 0 24 24" height="28" width="28"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </button>
       )}
 
       {/* NavegaciÃ³n (Solo Home) */}
-      {user && activeView === 'home' && (
+      {hasCustomerAccess && activeView === 'home' && (
         <nav className="relative z-[100] w-full flex overflow-x-auto whitespace-nowrap justify-start md:justify-center items-center gap-6 px-4 py-3 no-scrollbar pointer-events-auto">
           <ul className="mx-auto flex w-max min-w-max flex-row items-center gap-6 py-0.5 text-[12px] md:text-[14px] tracking-[0.2em] md:tracking-[0.3em] uppercase border-none bg-transparent">
-            {(menuUsuarioActivo ? ['Mi Perfil', ...(userRole === 'admin' ? ['Gestionar Pedidos', 'Inventario / Finanzas'] : ['Mis Pedidos', `Deseos (${favoritos.length})`]), 'Cerrar SesiÃ³n'] : [...catalogMenus, 'Obsequios']).map(menu => {
+            {(menuUsuarioActivo ? (isGuest ? ['Iniciar Sesión / Registrarse'] : ['Mi Perfil', ...(userRole === 'admin' ? ['Gestionar Pedidos', 'Inventario / Finanzas', 'COSTEO / IMPORTACIONES'] : ['Mis Pedidos', `Deseos (${favoritos.length})`]), 'Cerrar SesiÃ³n']) : [...catalogMenus, 'Obsequios']).map(menu => {
               if (menuUsuarioActivo) {
-                const action = menu.startsWith('Deseos') ? 'deseos' : menu === 'Mi Perfil' ? 'perfil' : menu === 'Mis Pedidos' || menu === 'Gestionar Pedidos' ? 'pedidos' : menu === 'Inventario / Finanzas' ? 'inventario' : null;
+                if (menu === 'Iniciar Sesión / Registrarse') {
+                  return (
+                    <li key={menu} className="relative shrink-0 cursor-pointer py-1" onClick={openRegistration}>
+                      <button type="button" className="bg-transparent text-gray-300 transition-colors hover:text-white">
+                        {menu}
+                      </button>
+                    </li>
+                  );
+                }
+                const action = menu.startsWith('Deseos') ? 'deseos' : menu === 'Mi Perfil' ? 'perfil' : menu === 'Mis Pedidos' || menu === 'Gestionar Pedidos' ? 'pedidos' : menu === 'Inventario / Finanzas' ? 'inventario' : menu === 'COSTEO / IMPORTACIONES' ? 'costeo' : null;
                 return (
                   <li key={menu} className="relative shrink-0 cursor-pointer py-1" onClick={() => action ? setActiveView(action) : handleLogout()}>
                     <div className={`inline-block relative transition-colors ${menu === 'Cerrar SesiÃ³n' ? 'text-red-400 hover:text-red-300' : 'text-gray-300 hover:text-white'}`}>
@@ -221,7 +231,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
         </nav>
       )}
 
-      {user && activeView === 'home' && menuAbierto && createPortal(
+      {hasCustomerAccess && activeView === 'home' && menuAbierto && createPortal(
         <div
           ref={submenuRef}
           className={`menu-dropdown fixed z-[10000] header-dropdown-panel ${cristalOpacoSubmenuClass} w-max max-w-[calc(100vw-1rem)] text-center`}
@@ -256,6 +266,23 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
             ))}
         </div>,
         document.body
+      )}
+
+      {isGuest && guestNotice && (
+        createPortal(
+          <div role="status" className="fixed right-4 top-28 z-[200] flex max-w-[calc(100vw-2rem)] flex-col gap-3 border border-white/20 bg-black/90 p-4 text-center backdrop-blur-md sm:right-8">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-white">Para completar el pedido necesitas registrarte</p>
+            <div className="flex items-center justify-center gap-4">
+              <button type="button" onClick={() => { dismissGuestNotice(); openRegistration(); }} className="bg-transparent text-[9px] uppercase tracking-[0.2em] text-white underline underline-offset-4">
+                Registrarse
+              </button>
+              <button type="button" aria-label="Cerrar aviso" onClick={dismissGuestNotice} className="bg-transparent text-lg text-gray-400 hover:text-white">
+                ×
+              </button>
+            </div>
+          </div>
+          , document.body
+        )
       )}
     </header>
   );

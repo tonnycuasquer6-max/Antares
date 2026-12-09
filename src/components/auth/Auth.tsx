@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { getAuthRedirectUrl, supabase } from '../../services/supabase';
+import { useAuth } from '../../context/useAuth';
 
 interface AuthProps {
+  initialIsLogin?: boolean;
   onClose: () => void;
 }
 
-export default function Auth({ onClose }: AuthProps) {
-  const [isLogin, setIsLogin] = useState(true);
+export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
+  const { continueAsGuest } = useAuth();
+  const [isLogin, setIsLogin] = useState(initialIsLogin);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -120,7 +123,7 @@ export default function Auth({ onClose }: AuthProps) {
           <button 
             type="submit"
             disabled={loading}
-            className="w-full bg-white hover:bg-gray-300 text-black text-[10px] font-bold tracking-[0.4em] uppercase py-5 mt-4 transition-all duration-300 border-none outline-none cursor-pointer disabled:opacity-50 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)]"
+            className="w-full bg-[#d4d4d4] hover:bg-[#e5e5e5] text-[#0a0a0a] text-[10px] font-bold tracking-[0.4em] uppercase py-5 mt-4 transition-all duration-300 border-none outline-none cursor-pointer disabled:opacity-50 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)]"
             style={hexagonClipPath}
           >
             {loading ? 'Procesando Cristal...' : (isLogin ? 'Acceder al Atelier' : 'Forjar Nueva Cuenta')}
@@ -128,16 +131,18 @@ export default function Auth({ onClose }: AuthProps) {
         </form>
 
         <div className="relative my-10 flex items-center justify-center">
-          <div className="absolute w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-          <span className="bg-black/60 px-4 text-[8px] tracking-[0.3em] text-gray-500 uppercase relative z-10">O Acceder Con</span>
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20"></div>
+          <span className="px-3 text-[8px] tracking-[0.3em] text-gray-500 uppercase">O Acceder Con</span>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20"></div>
         </div>
 
-        <button 
-          type="button"
-          onClick={handleGoogleLogin}
-          className="w-full mx-auto flex items-center justify-center gap-4 bg-white/5 backdrop-blur-md hover:bg-white/10 text-white text-[10px] font-bold tracking-[0.3em] uppercase py-4 transition-all duration-300 border border-white/10 outline-none cursor-pointer hover:border-white/30 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]"
-          style={hexagonClipPath}
-        >
+        <div className="flex flex-col gap-3">
+          <button 
+            type="button"
+            onClick={handleGoogleLogin}
+            className="flex w-full items-center justify-center gap-3 bg-[#2a2a2a] py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#e5e5e5] transition-colors hover:bg-[#383838] outline-none cursor-pointer border-none shadow-none"
+            style={hexagonClipPath}
+          >
           <svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg">
             <g transform="matrix(1, 0, 0, 1, 27.009001, -39.238998)">
               <path fill="#ffffff" d="M -3.264 51.509 C -3.264 50.719 -3.334 49.969 -3.454 49.239 L -14.754 49.239 L -14.754 53.749 L -8.284 53.749 C -8.574 55.229 -9.424 56.479 -10.684 57.329 L -10.684 60.329 L -6.824 60.329 C -4.564 58.239 -3.264 55.159 -3.264 51.509 Z"/>
@@ -146,8 +151,18 @@ export default function Auth({ onClose }: AuthProps) {
               <path fill="#eeeeee" d="M -14.754 43.989 C -12.984 43.989 -11.404 44.599 -10.154 45.789 L -6.734 42.369 C -8.804 40.429 -11.514 39.239 -14.754 39.239 C -19.444 39.239 -23.494 41.939 -25.464 45.859 L -21.484 48.949 C -20.534 46.099 -17.884 43.989 -14.754 43.989 Z"/>
             </g>
           </svg>
-          Sincronizar Vía Google
-        </button>
+            Sincronizar Vía Google
+          </button>
+
+          <button
+            type="button"
+            onClick={continueAsGuest}
+            className="w-full border-none bg-[#2a2a2a] py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#e5e5e5] transition-colors hover:bg-[#383838] outline-none cursor-pointer shadow-none"
+            style={hexagonClipPath}
+          >
+            Continuar como invitado
+          </button>
+        </div>
 
       </div>
     </div>

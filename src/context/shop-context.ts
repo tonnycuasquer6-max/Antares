@@ -12,6 +12,8 @@ export interface ShopContextType {
   setHiddenItems: React.Dispatch<React.SetStateAction<string[]>>;
   stars: Star[];
   cartPulse: boolean;
+  guestNotice: boolean;
+  dismissGuestNotice: () => void;
   tallasDisponibles: string[];
   estructuraCatalogo: Record<string, string[]>;
   subcategoriasJoyeria: string[];
