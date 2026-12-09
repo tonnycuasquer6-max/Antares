@@ -17,7 +17,7 @@ export default function Home({ onNavigate }: HomeProps) {
 
   return (
     <div className="w-full flex flex-col items-center pb-20">
-      <section className="w-full text-center py-16 md:py-32">
+      <section className="w-full px-4 sm:px-6 lg:px-0 text-center py-12 sm:py-16 md:py-32">
         <h2 className="text-[clamp(2rem,8vw,6rem)] leading-tight font-bold tracking-[clamp(0.08em,2vw,0.2em)] uppercase text-white mb-6 md:mb-8 opacity-90 break-words drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]">
           Elegancia Atemporal
         </h2>
@@ -26,14 +26,14 @@ export default function Home({ onNavigate }: HomeProps) {
         </p>
       </section>
 
-      <section className="w-full max-w-5xl mx-auto py-12 md:py-20 text-center">
+      <section className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-0 py-10 md:py-20 text-center">
         <h3 className="text-sm md:text-lg tracking-[0.3em] uppercase text-gray-500 mb-8 md:mb-10">Sobre Nosotros</h3>
         <p className="text-white text-base md:text-2xl leading-relaxed max-w-3xl mx-auto font-light">
           "Fundada con la visión de redefinir el lujo contemporáneo, Antares fusiona la artesanía tradicional con una estética vanguardista. Cada una de nuestras piezas cuenta una historia de meticulosa atención al detalle y pasión inquebrantable por la perfección."
         </p>
       </section>
 
-      <section className="w-full max-w-6xl mx-auto py-16 md:py-24">
+      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-0 py-12 md:py-24">
         <h3 className="text-sm md:text-lg tracking-[0.3em] uppercase text-gray-500 mb-10 md:mb-16 text-center">Nuestros Servicios</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 text-center">
           

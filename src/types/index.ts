@@ -3,6 +3,7 @@ export interface Product {
   titulo: string;
   descripcion: string;
   costo?: number;
+  costo_base?: number | null;
   precio: number;
   porcentaje_inversionista?: number;
   categoria: string;
@@ -83,6 +84,7 @@ export interface NuevaPieza {
   categoria?: string;
   descripcion: string;
   costo: string | number;
+  costo_base?: string | number;
   precio: string | number;
   porcentaje_inversionista?: string | number;
   disponibilidad: string;

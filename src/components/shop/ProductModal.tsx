@@ -71,7 +71,7 @@ export default function ProductModal({ producto, userRole, onClose }: ProductMod
       onClick={onClose}
     >
       <div 
-        className="glass-panel relative flex max-h-[90vh] w-[95vw] max-w-lg flex-col items-stretch overflow-y-auto rounded-sm md:max-h-[90dvh] md:max-w-3xl md:flex-row md:overflow-hidden lg:max-w-4xl" 
+        className="glass-panel relative flex max-h-[calc(100dvh-1rem)] w-[95vw] max-w-lg min-h-0 flex-col items-stretch overflow-y-auto overscroll-contain rounded-sm md:max-h-[90dvh] md:max-w-3xl md:flex-row md:overflow-hidden lg:max-w-4xl" 
         onClick={e => e.stopPropagation()}
       >
         
@@ -158,7 +158,7 @@ export default function ProductModal({ producto, userRole, onClose }: ProductMod
               {isRing && (
                 <div className="mb-3 mt-1 flex w-full flex-col items-center sm:mb-10 sm:mt-2">
                     <p className="mb-2 text-[8px] uppercase tracking-[0.2em] text-gray-500 sm:mb-6 sm:text-[10px]">Seleccione su talla</p>
-                    <div className="grid w-full grid-cols-4 justify-items-center gap-1 sm:gap-4">
+                    <div className="grid w-full grid-cols-4 justify-items-center gap-1 sm:grid-cols-8 sm:gap-2">
                     {tallasDisponibles.map(talla => {
                       const stock = parseInt(String(tallasObj[talla] || 0));
                       const isAvailable = stock > 0;
@@ -204,7 +204,7 @@ export default function ProductModal({ producto, userRole, onClose }: ProductMod
                 </div>
               )}
 
-              <div className={`grid gap-4 w-full ${userRole === 'cliente' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              <div className={`grid gap-4 w-full ${userRole === 'cliente' ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
                 {userRole === 'cliente' && !producto.vendido && (
                   <button
                     type="button"

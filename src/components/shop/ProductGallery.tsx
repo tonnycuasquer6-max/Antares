@@ -6,6 +6,7 @@ import ProductModal from './ProductModal';
 import { supabase } from '../../services/supabase';
 import { uploadToCloudinary } from '../../services/cloudinary';
 import { optimizeCloudinaryUrl } from '../../utils/imageOptimization';
+import { fetchImportLots, saveImportLots, type ImportLot } from '../../utils/importLots';
 import type { Product, NuevaPieza } from '../../types';
 import { Filter } from 'lucide-react';
 
@@ -16,6 +17,54 @@ interface ProductGalleryProps {
 
 const PRODUCT_BATCH_SIZE = 4;
 const normalizeCatalogValue = (value: string | null | undefined) => value?.toLowerCase().trim() ?? '';
+
+const moveProductBetweenImportLots = async (
+  previousLotId: string,
+  nextLotId: string,
+  product: Product,
+  parseSizes: (sizes: Product['tallas']) => Record<string, number | string>
+): Promise<ImportLot[]> => {
+  const lots = await fetchImportLots();
+  const productId = String(product.id);
+  const previousLot = previousLotId ? lots.find(lot => lot.id === previousLotId) : undefined;
+  if (previousLotId && !previousLot) throw new Error('El lote anterior ya no existe.');
+  const previousInventory = previousLot?.productos[productId];
+  const initialInventory = previousInventory ?? (() => {
+    const sizes = product.subcategoria?.toLowerCase().trim() === 'anillos'
+      ? Object.fromEntries(
+        Object.entries(parseSizes(product.tallas)).map(([size, quantity]) => [size, Math.max(0, Number(quantity) || 0)])
+      )
+      : {};
+    const quantity = product.subcategoria?.toLowerCase().trim() === 'anillos'
+      ? Object.values(sizes).reduce((total, sizeQuantity) => total + sizeQuantity, 0)
+      : Math.max(0, Number.parseInt(String(product.disponibilidad), 10) || 0);
+    return { quantity, sizes };
+  })();
+
+  let updatedLots = lots;
+  if (previousLotId) {
+    updatedLots = updatedLots.map(lot => {
+      if (lot.id !== previousLotId) return lot;
+      const productos = { ...lot.productos };
+      delete productos[productId];
+      return { ...lot, productos };
+    });
+  }
+
+  if (nextLotId) {
+    const nextLot = updatedLots.find(lot => lot.id === nextLotId);
+    if (!nextLot) throw new Error('El lote seleccionado ya no existe.');
+    if (!(productId in nextLot.productos)) {
+      updatedLots = updatedLots.map(lot => lot.id === nextLotId
+        ? { ...lot, productos: { ...lot.productos, [productId]: initialInventory } }
+        : lot);
+    }
+  }
+
+  const changedLots = updatedLots.filter(lot => lot.id === previousLotId || lot.id === nextLotId);
+  await saveImportLots(changedLots);
+  return updatedLots;
+};
 
 export default function ProductGallery({ category, userRole }: ProductGalleryProps) {
   const { 
@@ -43,12 +92,41 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
   const [showCloseConfirmation, setShowCloseConfirmation] = useState(false);
   const [editandoId, setEditandoId] = useState<string | number | null>(null);
   const [openFormSelect, setOpenFormSelect] = useState<string | null>(null);
+  const [importLots, setImportLots] = useState<ImportLot[]>([]);
+  const [selectedImportLotId, setSelectedImportLotId] = useState('');
+  const [importLotsError, setImportLotsError] = useState('');
+  const originalImportLotId = useRef('');
   const originalPieza = useRef<NuevaPieza | null>(null);
   const [nuevaPieza, setNuevaPieza] = useState<NuevaPieza>({ 
-    titulo: '', descripcion: '', costo: '', precio: '', porcentaje_inversionista: 0, disponibilidad: '', subcategoria: '', tallas: {}, color: '', imagen: null, imagen_url: '' 
+    titulo: '', descripcion: '', costo: '', costo_base: '', precio: '', porcentaje_inversionista: 0, disponibilidad: '', subcategoria: '', tallas: {}, color: '', imagen: null, imagen_url: '' 
   });
   const [imagenPreviewUrl, setImagenPreviewUrl] = useState<string | null>(null);
   const imagenPreviewRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const refreshImportLots = async () => {
+      try {
+        const lots = await fetchImportLots();
+        if (active) {
+          setImportLots(lots);
+          setImportLotsError('');
+        }
+      } catch (error) {
+        console.error('No se pudieron cargar los lotes de importación desde Supabase.', error);
+        if (active) setImportLotsError('No se pudieron cargar los lotes de importación desde Supabase.');
+      }
+    };
+    void refreshImportLots();
+    const channel = supabase
+      .channel('product-gallery-import-lots')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'import_lotes' }, () => { void refreshImportLots(); })
+      .subscribe();
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, []);
 
   const categoryKey = normalizeCatalogValue(category);
   const isJewelryCategory = ['joyería exclusiva', 'acero fino', 'plata de ley 925', 'gemas y piedras naturales'].includes(categoryKey);
@@ -124,10 +202,15 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
   // Funciones Admin
   const prepararEdicion = (producto: Product) => {
     actualizarImagenPreview(null);
+    const productId = String(producto.id);
+    const currentLot = importLots.find(lot => productId in lot.productos);
+    originalImportLotId.current = currentLot?.id ?? '';
+    setSelectedImportLotId(currentLot?.id ?? '');
     const pieza: NuevaPieza = {
       titulo: producto.titulo, 
       descripcion: producto.descripcion || '', 
       costo: producto.costo || '', 
+      costo_base: producto.costo_base ?? '',
       precio: producto.precio, 
       porcentaje_inversionista: producto.porcentaje_inversionista ?? 0,
       disponibilidad: String(producto.disponibilidad || ''), 
@@ -149,19 +232,23 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
     setShowInlineForm(false);
     setShowCloseConfirmation(false);
     setEditandoId(null);
+    originalImportLotId.current = '';
+    setSelectedImportLotId('');
+    setImportLotsError('');
     originalPieza.current = null;
-    setNuevaPieza({ titulo: '', descripcion: '', costo: '', precio: '', porcentaje_inversionista: 0, disponibilidad: '', subcategoria: '', tallas: {}, color: '', imagen: null, imagen_url: '' });
+    setNuevaPieza({ titulo: '', descripcion: '', costo: '', costo_base: '', precio: '', porcentaje_inversionista: 0, disponibilidad: '', subcategoria: '', tallas: {}, color: '', imagen: null, imagen_url: '' });
   }, [actualizarImagenPreview]);
 
   const solicitarCierre = useCallback(() => {
     const original = originalPieza.current;
     const changedFields: (keyof NuevaPieza)[] = [
-      'titulo', 'categoria', 'descripcion', 'costo', 'precio', 'porcentaje_inversionista',
+      'titulo', 'categoria', 'descripcion', 'costo', 'costo_base', 'precio', 'porcentaje_inversionista',
       'disponibilidad', 'subcategoria', 'color', 'imagen', 'imagen_url'
     ];
     const hasChanges = original !== null && (
       changedFields.some(key => String(original[key] ?? '') !== String(nuevaPieza[key] ?? ''))
       || JSON.stringify(original.tallas) !== JSON.stringify(nuevaPieza.tallas)
+      || originalImportLotId.current !== selectedImportLotId
     );
 
     if (hasChanges) {
@@ -169,7 +256,7 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
       return;
     }
     cerrarFormulario();
-  }, [cerrarFormulario, nuevaPieza]);
+  }, [cerrarFormulario, nuevaPieza, selectedImportLotId]);
 
   useEffect(() => {
     if (!showInlineForm) return;
@@ -212,6 +299,7 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
       titulo: nuevaPieza.titulo, 
       descripcion: nuevaPieza.descripcion, 
       costo: Number(nuevaPieza.costo) || 0, 
+      costo_base: Number(nuevaPieza.costo_base) || 0,
       precio: Number(nuevaPieza.precio), 
       porcentaje_inversionista: porcentajeInversionista,
       categoria: category, 
@@ -223,9 +311,27 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
     };
 
     if (editandoId) {
-      const { data } = await supabase.from('productos').update(payload).eq('id', editandoId).select();
-      if (data && data.length > 0) {
-        setProductos(prev => prev.map(p => p.id === editandoId ? data[0] : p));
+      const { data, error } = await supabase.from('productos').update(payload).eq('id', editandoId).select().single();
+      if (error) {
+        return alert(`No se pudo guardar la edición: ${error.message}`);
+      }
+      if (data) {
+        setProductos(prev => prev.map(p => p.id === editandoId ? data : p));
+        if (selectedImportLotId !== originalImportLotId.current) {
+          try {
+            const updatedLots = await moveProductBetweenImportLots(
+              originalImportLotId.current,
+              selectedImportLotId,
+              data,
+              parseTallasseguro
+            );
+            setImportLots(updatedLots);
+          } catch (error) {
+            console.error('No se pudo actualizar el lote de importación del producto.', error);
+            setImportLotsError(error instanceof Error ? error.message : 'No se pudo actualizar el lote de importación.');
+            return alert(`El producto se guardó, pero no se pudo actualizar su lote: ${error instanceof Error ? error.message : 'error desconocido'}`);
+          }
+        }
         cerrarFormulario();
       }
     } else {
@@ -239,7 +345,7 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
 
   return (
     <section
-      className={`container mx-auto py-4 md:py-8 flex-grow w-full max-w-7xl animate-fade-in relative z-10 ${isJewelryCategory ? 'jewelry-gallery' : ''}`}
+      className={`container mx-auto px-2 sm:px-4 lg:px-0 py-4 md:py-8 flex-grow w-full max-w-7xl animate-fade-in relative z-10 ${isJewelryCategory ? 'jewelry-gallery' : ''}`}
     >
       {category !== 'Acero Fino' && (
         <h2 className="text-base md:text-xl tracking-[0.24em] md:tracking-[0.4em] uppercase text-white mb-4 md:mb-6 text-center pb-2 md:pb-3 break-words drop-shadow-md">
@@ -404,9 +510,30 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 mb-6 text-center items-center justify-items-center w-full">
               <input type="text" value={nuevaPieza.titulo} onChange={e => setNuevaPieza(current => ({ ...current, titulo: e.target.value }))} placeholder="TÍTULO DE LA OBRA" className="w-full bg-transparent border-b border-white/20 text-white text-[10px] md:text-xs tracking-[0.2em] py-2 outline-none placeholder-gray-500 text-center hover:border-white/50 focus:border-white transition-colors" required />
               
-              <div className="w-full relative">
-                <input type="number" value={nuevaPieza.costo} onChange={e => setNuevaPieza({...nuevaPieza, costo: e.target.value})} placeholder="COSTO FABRICACIÓN (USD)" className="w-full bg-transparent border-b border-white/20 text-white/70 text-[10px] md:text-xs tracking-[0.2em] py-2 outline-none placeholder-gray-600 text-center hover:border-white/50 focus:border-white transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
-              </div>
+              <label className="w-full text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-gray-400">
+                Costo base (página)
+                <input type="number" min="0" step="0.01" value={nuevaPieza.costo_base ?? ''} onChange={e => setNuevaPieza(current => ({ ...current, costo_base: e.target.value }))} placeholder="COSTO BASE (USD)" className="mt-2 w-full bg-transparent border-b border-white/20 text-white/70 text-[10px] md:text-xs tracking-[0.2em] py-2 outline-none placeholder-gray-600 text-center hover:border-white/50 focus:border-white transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+              </label>
+
+              {editandoId !== null && (
+                <label className="w-full text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-gray-400">
+                  LOTE DE IMPORTACIÓN
+                  <select
+                    value={selectedImportLotId}
+                    onChange={event => setSelectedImportLotId(event.target.value)}
+                    aria-label="Lote de importación"
+                    className="mt-2 w-full bg-transparent border-b border-white/20 text-white text-[10px] md:text-xs tracking-[0.2em] py-2 outline-none hover:border-white/50 focus:border-white transition-colors"
+                  >
+                    <option value="" className="bg-black">Sin asignar</option>
+                    {importLots.map(lot => <option key={lot.id} value={lot.id} className="bg-black">{lot.nombre}</option>)}
+                  </select>
+                </label>
+              )}
+
+              <label className="w-full text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-gray-400">
+                Costo real (c/ adicionales)
+                <input type="number" min="0" step="0.01" value={nuevaPieza.costo} onChange={e => setNuevaPieza(current => ({ ...current, costo: e.target.value }))} placeholder="COSTO REAL (USD)" className="mt-2 w-full bg-transparent border-b border-white/20 text-white/70 text-[10px] md:text-xs tracking-[0.2em] py-2 outline-none placeholder-gray-600 text-center hover:border-white/50 focus:border-white transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+              </label>
 
               <input type="number" value={nuevaPieza.precio} onChange={e => setNuevaPieza({...nuevaPieza, precio: e.target.value})} placeholder="PRECIO VENTA (USD)" className="w-full bg-transparent border-b border-white/20 text-white text-[10px] md:text-xs tracking-[0.2em] py-2 outline-none placeholder-gray-400 text-center hover:border-white/50 focus:border-white transition-colors font-serif" required />
 
@@ -464,6 +591,7 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
                 </div>
               )}
             </div>
+            {importLotsError && editandoId !== null && <p role="alert" className="mb-5 text-center text-[9px] tracking-[0.12em] uppercase text-amber-300">{importLotsError}</p>}
 
             {Number(nuevaPieza.costo) > 0 && (
               <div className="w-full flex flex-col items-center justify-center mb-8 pb-6 border-b border-white/5 mt-4">
@@ -540,7 +668,7 @@ export default function ProductGallery({ category, userRole }: ProductGalleryPro
       )}
 
       {/* Rejilla de Productos */}
-      <div className="mt-8 grid auto-rows-fr w-full grid-cols-1 items-stretch gap-2 px-0 sm:grid-cols-2 sm:gap-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-8 grid auto-rows-fr w-full grid-cols-1 items-stretch gap-3 px-0 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 lg:gap-2 xl:grid-cols-4">
         {productosMostrar.slice(0, visibleProductCount).map(producto => (
           <ProductCard 
             key={producto.id} 

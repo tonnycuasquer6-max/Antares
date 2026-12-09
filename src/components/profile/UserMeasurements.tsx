@@ -75,7 +75,7 @@ export default function UserMeasurements({ onNavigate }: UserMeasurementsProps) 
           <h2 className="text-[12px] font-light uppercase tracking-[0.2em] text-white drop-shadow-md sm:tracking-[0.4em] md:text-[16px]">Configuración de Medidas</h2>
           <button 
             onClick={() => onNavigate('perfil')} 
-            className="text-[8px] md:text-[10px] tracking-[0.2em] uppercase text-gray-500 hover:text-white transition-colors bg-transparent border-none cursor-pointer outline-none flex items-center gap-2"
+            className="w-full sm:w-auto justify-center sm:justify-start text-[8px] md:text-[10px] tracking-[0.2em] uppercase text-gray-500 hover:text-white transition-colors bg-transparent border-none cursor-pointer outline-none flex items-center gap-2"
           >
             <svg fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" height="12" width="12"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"></path></svg>
             Volver al Perfil
@@ -183,11 +183,11 @@ export default function UserMeasurements({ onNavigate }: UserMeasurementsProps) 
 
         <p className="text-[8px] text-gray-500 uppercase text-center tracking-widest mt-10">Sus medidas se almacenan de forma segura.</p>
         
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex w-full justify-center">
           <button 
             onClick={guardarMedidas}
             disabled={guardandoMedidas}
-            className="text-black text-[8px] md:text-[10px] font-bold tracking-[0.3em] uppercase px-12 py-4 bg-white hover:bg-gray-300 transition-all duration-300 cursor-pointer outline-none border-none shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] rounded-sm"
+            className="w-full sm:w-auto text-black text-[8px] md:text-[10px] font-bold tracking-[0.3em] uppercase px-12 py-4 bg-white hover:bg-gray-300 transition-all duration-300 cursor-pointer outline-none border-none shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] rounded-sm"
           >
             {guardandoMedidas ? 'Guardando...' : 'Guardar Medidas'}
           </button>

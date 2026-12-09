@@ -27,7 +27,7 @@ export default function DeliveryMap({ mapRef, location, onLocationChange }: Deli
   }
 
   return (
-    <div className="delivery-map-container relative w-full h-[50vh] min-h-[300px] max-h-[500px] overflow-hidden rounded-sm border border-white/15">
+    <div className="delivery-map-container relative w-full h-[40vh] min-h-[220px] max-h-[500px] overflow-hidden rounded-sm border border-white/15 sm:h-[45vh] sm:min-h-[260px] lg:h-[50vh] lg:min-h-[300px]">
       <Map
         ref={mapRef}
         initialViewState={INITIAL_MAP_VIEW}

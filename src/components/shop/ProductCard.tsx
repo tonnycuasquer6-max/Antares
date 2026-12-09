@@ -184,7 +184,7 @@ export default function ProductCard({ producto, userRole, onClick, onEdit }: Pro
       
       {/* Info */}
       <div className="relative z-10 mt-2 flex w-full flex-1 flex-col px-3 pb-3 text-center sm:px-4 sm:pb-4">
-        <div className="flex flex-row justify-between items-center w-full gap-3 mb-1.5">
+        <div className="flex min-w-0 flex-row justify-between items-center w-full gap-2 sm:gap-3 mb-1.5">
           <h4 className="text-left text-xs md:text-sm font-bold tracking-[0.1em] uppercase text-white line-clamp-2 break-words min-w-0 group-hover:text-gray-300 transition-colors">{producto.titulo}</h4>
           <span className="text-right text-xs md:text-base tracking-[0.06em] text-white font-semibold whitespace-nowrap">${producto.precio}</span>
         </div>
@@ -199,7 +199,7 @@ export default function ProductCard({ producto, userRole, onClick, onEdit }: Pro
             ) : (
               <>
                 {isRing && (
-                    <div className="grid grid-cols-4 gap-2 w-full">
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-1 sm:gap-2 w-full">
                       {tallasDisponibles.map(talla => {
                         const stock = parseInt(String(tallasObj[talla] || 0));
                         const isAvailable = stock > 0;
@@ -244,7 +244,7 @@ export default function ProductCard({ producto, userRole, onClick, onEdit }: Pro
 
             {/* Acciones Cliente */}
             {userRole === 'cliente' && (
-              <div className="flex flex-row gap-2 w-full z-30 justify-center">
+              <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full z-30 justify-center">
                 <button
                   type="button"
                   aria-label={isDescriptionExpanded ? 'Cerrar descripción' : 'Ver descripción completa'}

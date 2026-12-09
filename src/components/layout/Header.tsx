@@ -115,21 +115,21 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
 
       {/* MenÃº de Usuario y Carrito */}
       {hasCustomerAccess ? (
-        <div className="absolute top-6 right-4 md:right-12 flex items-center gap-4 md:gap-6 z-[100]">
+        <div className="absolute top-6 right-2 flex items-center gap-2 z-[100] md:right-12 md:gap-6">
 
           {userRole !== 'admin' && (
             <button
               id="cart-icon"
               aria-label="Abrir carrito"
               onClick={() => setActiveView('bag')}
-              className={`text-white hover:text-gray-300 transition-all duration-300 relative cursor-pointer bg-transparent border-none outline-none ${cartPulse ? 'scale-125 drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]' : 'scale-100'}`}
+              className={`flex min-h-[42px] min-w-[42px] items-center justify-center text-white hover:text-gray-300 transition-all duration-300 relative cursor-pointer bg-transparent border-none outline-none ${cartPulse ? 'scale-125 drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]' : 'scale-100'}`}
             >
               <svg stroke="currentColor" fill="none" strokeWidth="1.5" viewBox="0 0 24 24" height="20" width="20"><path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2 13h10l2-9H6M9 21h.01M17 21h.01"></path></svg>
               <span className="absolute -top-1 -right-2 bg-white text-black text-[8px] md:text-[9px] font-bold px-[5px] py-[1px] rounded-full shadow-lg">{carrito.length}</span>
             </button>
           )}
 
-          <button aria-label="Abrir menÃº de cuenta" className="relative cursor-pointer text-white hover:text-gray-300 transition-colors bg-transparent border-none outline-none py-2" onClick={() => { setActiveView('home'); setMenuUsuarioActivo(!menuUsuarioActivo); setMenuAbierto(null); }}>
+          <button aria-label="Abrir menú de cuenta" className="relative flex min-h-[42px] min-w-[42px] items-center justify-center cursor-pointer text-white hover:text-gray-300 transition-colors bg-transparent border-none outline-none" onClick={() => { setActiveView('home'); setMenuUsuarioActivo(!menuUsuarioActivo); setMenuAbierto(null); }}>
             <div className="text-white transition-colors">
               <svg stroke="currentColor" fill="none" strokeWidth="1.5" viewBox="0 0 24 24" height="22" width="22"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"></path></svg>
             </div>
@@ -138,24 +138,24 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
       ) : null}
 
       {/* Logo */}
-      <img src={logo} alt="ANTARES" fetchPriority="high" decoding="async" onClick={() => setActiveView('home')} className="h-14 sm:h-16 md:h-20 max-w-[52vw] w-auto mt-2 mb-0 z-[100] cursor-pointer drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105 transition-transform duration-500" />
+      <img src={logo} alt="ANTARES" fetchPriority="high" decoding="async" onClick={() => setActiveView('home')} className="h-12 max-w-[42vw] w-auto mt-2 mb-0 z-[100] cursor-pointer drop-shadow-[0_0_15px_rgba(255,255,255,0.2)] hover:scale-105 transition-transform duration-500 sm:h-16 sm:max-w-[52vw] md:h-20" />
 
       {!user && !isGuest && (
-        <button onClick={() => setShowLoginModal(true)} aria-label="Iniciar sesiÃ³n" className="text-white hover:text-gray-400 transition-colors p-0 mb-3 bg-transparent border-none outline-none cursor-pointer z-[100]">
+        <button onClick={() => setShowLoginModal(true)} aria-label="Iniciar sesión" className="flex min-h-[42px] min-w-[42px] items-center justify-center text-white hover:text-gray-400 transition-colors p-0 mb-3 bg-transparent border-none outline-none cursor-pointer z-[100]">
           <svg stroke="currentColor" fill="none" strokeWidth="1.5" viewBox="0 0 24 24" height="28" width="28"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </button>
       )}
 
       {/* NavegaciÃ³n (Solo Home) */}
       {hasCustomerAccess && activeView === 'home' && (
-        <nav className="relative z-[100] w-full flex overflow-x-auto whitespace-nowrap justify-start md:justify-center items-center gap-6 px-4 py-3 no-scrollbar pointer-events-auto">
-          <ul className="mx-auto flex w-max min-w-max flex-row items-center gap-6 py-0.5 text-[12px] md:text-[14px] tracking-[0.2em] md:tracking-[0.3em] uppercase border-none bg-transparent">
+        <nav aria-label="Navegación principal" className="relative z-[100] flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-2 px-2 py-3 pointer-events-auto sm:gap-x-6 lg:gap-x-8">
+          <ul className="mx-auto flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-2 py-0.5 text-xs tracking-[0.12em] sm:gap-x-6 sm:text-sm sm:tracking-[0.2em] lg:gap-x-8 lg:tracking-[0.3em] uppercase border-none bg-transparent">
             {(menuUsuarioActivo ? (isGuest ? ['Iniciar Sesión / Registrarse'] : ['Mi Perfil', ...(userRole === 'admin' ? ['Gestionar Pedidos', 'Inventario / Finanzas', 'COSTEO / IMPORTACIONES'] : ['Mis Pedidos', `Deseos (${favoritos.length})`]), 'Cerrar SesiÃ³n']) : [...catalogMenus, 'Obsequios']).map(menu => {
               if (menuUsuarioActivo) {
                 if (menu === 'Iniciar Sesión / Registrarse') {
                   return (
-                    <li key={menu} className="relative shrink-0 cursor-pointer py-1" onClick={openRegistration}>
-                      <button type="button" className="bg-transparent text-gray-300 transition-colors hover:text-white">
+                    <li key={menu} className="relative flex min-h-[42px] shrink-0 cursor-pointer items-center py-1" onClick={openRegistration}>
+                      <button type="button" className="inline-flex min-h-[42px] items-center bg-transparent text-gray-300 transition-colors hover:text-white">
                         {menu}
                       </button>
                     </li>
@@ -163,7 +163,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
                 }
                 const action = menu.startsWith('Deseos') ? 'deseos' : menu === 'Mi Perfil' ? 'perfil' : menu === 'Mis Pedidos' || menu === 'Gestionar Pedidos' ? 'pedidos' : menu === 'Inventario / Finanzas' ? 'inventario' : menu === 'COSTEO / IMPORTACIONES' ? 'costeo' : null;
                 return (
-                  <li key={menu} className="relative shrink-0 cursor-pointer py-1" onClick={() => action ? setActiveView(action) : handleLogout()}>
+                  <li key={menu} className="relative flex min-h-[42px] shrink-0 cursor-pointer items-center py-1" onClick={() => action ? setActiveView(action) : handleLogout()}>
                     <div className={`inline-block relative transition-colors ${menu === 'Cerrar SesiÃ³n' ? 'text-red-400 hover:text-red-300' : 'text-gray-300 hover:text-white'}`}>
                       {menu}
                     </div>
@@ -179,7 +179,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
               if (isMenuHidden && userRole !== 'admin') return null;
 
               return (
-                <li key={menu} aria-hidden={userRole !== 'admin' && isMenuHidden} className={`group relative shrink-0 py-1 menu-item-visibility ${menuAbierto === menu ? 'z-[300]' : 'z-0'}`} onPointerEnter={event => {
+                <li key={menu} aria-hidden={userRole !== 'admin' && isMenuHidden} className={`group relative flex min-h-[42px] shrink-0 items-center py-1 menu-item-visibility ${menuAbierto === menu ? 'z-[300]' : 'z-0'}`} onPointerEnter={event => {
                   if (event.pointerType === 'mouse') handleMenuHover(menu, !isMenuHidden);
                 }}>
                   <button
@@ -195,7 +195,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
                       if (!isMenuHidden || userRole === 'admin') setMenuAbierto(menuAbierto === menu ? null : menu);
                       setMenuUsuarioActivo(false);
                     }}
-                    className={`inline-block relative bg-transparent border-none p-0 cursor-pointer transition-colors duration-300 ${isMenuHidden ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}
+                    className={`inline-flex min-h-[42px] items-center relative bg-transparent border-none px-1 cursor-pointer transition-colors duration-300 ${isMenuHidden ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}
                   >
                     {menu}
                   </button>
@@ -205,7 +205,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
             
             {/* Obsequios */}
             {!menuUsuarioActivo && !normalizedHiddenItems.includes('obsequios') && (
-              <li aria-hidden={userRole !== 'admin' && normalizedHiddenItems.includes('obsequios')} className="group relative shrink-0 py-1 menu-item-visibility" onPointerEnter={event => {
+              <li aria-hidden={userRole !== 'admin' && normalizedHiddenItems.includes('obsequios')} className="group relative flex min-h-[42px] shrink-0 items-center py-1 menu-item-visibility" onPointerEnter={event => {
                 if (event.pointerType === 'mouse') handleMenuHover('Obsequios', !normalizedHiddenItems.includes('obsequios'));
               }}>
                 <button
@@ -221,7 +221,7 @@ export default function Header({ activeView, setActiveView, setActiveCategory }:
                     if (!normalizedHiddenItems.includes('obsequios') || userRole === 'admin') setMenuAbierto(menuAbierto === 'Obsequios' ? null : 'Obsequios');
                     setMenuUsuarioActivo(false);
                   }}
-                  className={`inline-block relative bg-transparent border-none p-0 cursor-pointer transition-colors duration-300 ${normalizedHiddenItems.includes('obsequios') ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}
+                  className={`inline-flex min-h-[42px] items-center relative bg-transparent border-none px-1 cursor-pointer transition-colors duration-300 ${normalizedHiddenItems.includes('obsequios') ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}
                 >
                   Obsequios
                 </button>

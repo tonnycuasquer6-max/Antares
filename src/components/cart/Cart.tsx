@@ -195,8 +195,8 @@ export default function Cart() {
               <div className="mt-8 border-t border-white/10 pt-6">
                 <label className="text-[8px] tracking-[0.4em] uppercase text-gray-500 mb-4 block text-center sm:text-right drop-shadow-md">MÉTODO DE ENTREGA</label>
                 <div className="flex flex-col sm:flex-row justify-end gap-4 mb-8">
-                  <button onClick={() => setEnvioConfig({...envioConfig, tipo: 'local'})} className={`px-6 py-3 text-[8px] tracking-[0.2em] uppercase border transition-all duration-300 outline-none cursor-pointer rounded-sm ${envioConfig.tipo === 'local' ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.3)]' : 'bg-black/40 text-white border-white/20 hover:border-white/50'}`}>Recoger en el Local</button>
-                  <button onClick={() => setEnvioConfig({...envioConfig, tipo: 'domicilio'})} className={`px-6 py-3 text-[8px] tracking-[0.2em] uppercase border transition-all duration-300 outline-none cursor-pointer rounded-sm ${envioConfig.tipo === 'domicilio' ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.3)]' : 'bg-black/40 text-white border-white/20 hover:border-white/50'}`}>Envío a Domicilio</button>
+                  <button onClick={() => setEnvioConfig({...envioConfig, tipo: 'local'})} className={`w-full sm:w-auto px-6 py-3 text-[8px] tracking-[0.2em] uppercase border transition-all duration-300 outline-none cursor-pointer rounded-sm ${envioConfig.tipo === 'local' ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.3)]' : 'bg-black/40 text-white border-white/20 hover:border-white/50'}`}>Recoger en el Local</button>
+                  <button onClick={() => setEnvioConfig({...envioConfig, tipo: 'domicilio'})} className={`w-full sm:w-auto px-6 py-3 text-[8px] tracking-[0.2em] uppercase border transition-all duration-300 outline-none cursor-pointer rounded-sm ${envioConfig.tipo === 'domicilio' ? 'bg-white text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.3)]' : 'bg-black/40 text-white border-white/20 hover:border-white/50'}`}>Envío a Domicilio</button>
                 </div>
 
                 {envioConfig.tipo === 'domicilio' && (
@@ -268,7 +268,7 @@ export default function Cart() {
               <div className="w-full max-w-md border border-white/10 p-6 mb-8 text-center bg-black/40 backdrop-blur-md rounded-sm shadow-inner">
                 <p className="text-[8px] tracking-[0.3em] text-white/80 uppercase mb-6">Cuentas Autorizadas</p>
                 
-                <div className="flex justify-center gap-4 mb-8 border-b border-white/10 pb-4">
+                <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 sm:gap-4 mb-8 border-b border-white/10 pb-4">
                   {['pichincha', 'guayaquil', 'deuna'].map((metodo) => (
                     <button
                       key={metodo}

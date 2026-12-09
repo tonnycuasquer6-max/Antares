@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { supabase } from '../../services/supabase';
 import { uploadToCloudinary } from '../../services/cloudinary';
 import { optimizeCloudinaryUrl } from '../../utils/imageOptimization';
+import { fetchImportLots, saveImportLots } from '../../utils/importLots';
 import type { NuevaPieza, Product } from '../../types';
 
 interface BulkProductFormProps {
@@ -14,6 +15,12 @@ interface BulkProduct extends NuevaPieza {
   previewUrl: string;
   margen: number;
   linea: string;
+  loteImportacionId: string;
+}
+
+interface ImportLotOption {
+  id: string;
+  nombre: string;
 }
 
 const catalog: Record<string, string[]> = {
@@ -36,6 +43,7 @@ const emptyProduct = (file: File): BulkProduct => ({
   categoria: '',
   descripcion: '',
   costo: '',
+  costo_base: '',
   precio: '',
   disponibilidad: '',
   subcategoria: '',
@@ -44,19 +52,71 @@ const emptyProduct = (file: File): BulkProduct => ({
   imagen: file,
   imagen_url: '',
   margen: 50,
-  linea: ''
+  linea: '',
+  porcentaje_inversionista: 0,
+  loteImportacionId: ''
 });
+
+const registerProductInImportLot = async (lotId: string, product: Product) => {
+  const lots = await fetchImportLots();
+  const lot = lots.find(item => item.id === lotId);
+  if (!lot) throw new Error('El lote seleccionado ya no existe.');
+
+  const productId = String(product.id);
+  if (productId in lot.productos) throw new Error('El producto ya está registrado en este lote.');
+
+  const sizes = product.subcategoria === 'Anillos'
+    ? Object.fromEntries(ringSizes.map(size => [size, Math.max(0, Number(product.tallas && typeof product.tallas === 'object' ? product.tallas[size] : 0) || 0)]))
+    : {};
+  const quantity = product.subcategoria === 'Anillos'
+    ? Object.values(sizes).reduce((total, sizeQuantity) => total + sizeQuantity, 0)
+    : Math.max(0, Number.parseInt(String(product.disponibilidad), 10) || 0);
+
+  await saveImportLots([{
+    ...lot,
+    productos: {
+      ...lot.productos,
+      [productId]: { quantity, sizes }
+    }
+  }]);
+};
 
 export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
   const [products, setProducts] = useState<BulkProduct[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewProduct, setPreviewProduct] = useState<BulkProduct | null>(null);
   const [saving, setSaving] = useState(false);
+  const [importLots, setImportLots] = useState<ImportLotOption[]>([]);
+  const [importLotsError, setImportLotsError] = useState('');
   const selected = products.find(product => product.id === selectedId) || null;
   const selectedIndex = Math.max(0, products.findIndex(product => product.id === selectedId));
   const visibleStart = Math.min(Math.max(0, selectedIndex - 4), Math.max(0, products.length - 9));
   const visibleProducts = products.slice(visibleStart, visibleStart + 9);
   const productsRef = useRef(products);
+
+  useEffect(() => {
+    let active = true;
+    const refreshImportLots = async () => {
+      try {
+        const lots = await fetchImportLots();
+        if (!active) return;
+        setImportLots(lots.map(({ id, nombre }) => ({ id, nombre })));
+        setImportLotsError('');
+      } catch (error) {
+        console.error('No se pudieron cargar los lotes de importación desde Supabase.', error);
+        if (active) setImportLotsError('No se pudieron cargar los lotes de importación desde Supabase.');
+      }
+    };
+    void refreshImportLots();
+    const channel = supabase
+      .channel('bulk-product-import-lots')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'import_lotes' }, () => { void refreshImportLots(); })
+      .subscribe();
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, []);
 
   useEffect(() => {
     productsRef.current = products;
@@ -125,6 +185,11 @@ export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
       setSelectedId(product.id);
       return alert('Completa título, categoría, subcategoría y precio de esta imagen.');
     }
+    const investorPercentage = Number(product.porcentaje_inversionista ?? 0);
+    if (!Number.isFinite(investorPercentage) || investorPercentage < 0 || investorPercentage > 100) {
+      setSelectedId(product.id);
+      return alert('El porcentaje del inversionista debe estar entre 0 y 100.');
+    }
     setSaving(true);
     let imageUrl = product.imagen_url;
     if (product.imagen) {
@@ -140,7 +205,9 @@ export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
       titulo: product.titulo.trim(),
       descripcion: product.descripcion.trim(),
       costo: Number(product.costo) || 0,
+      costo_base: Number(product.costo_base) || 0,
       precio: Number(product.precio),
+      porcentaje_inversionista: investorPercentage,
       categoria: product.linea || product.categoria,
       subcategoria: product.subcategoria,
       disponibilidad: product.subcategoria === 'Anillos' ? 'Por talla' : (product.disponibilidad || 'Bajo Pedido'),
@@ -152,12 +219,23 @@ export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
     const { data, error } = await supabase.from('productos').insert(payload).select().single();
     setSaving(false);
     if (error) return alert(`No se pudo guardar ${product.titulo}: ${error.message}`);
+    let lotRegistrationError = '';
+    if (product.loteImportacionId) {
+      try {
+        registerProductInImportLot(product.loteImportacionId, data);
+      } catch (registrationError) {
+        console.error(`No se pudo agregar ${product.titulo} al lote de importación.`, registrationError);
+        lotRegistrationError = registrationError instanceof Error ? registrationError.message : 'Error desconocido';
+      }
+    }
     onSaved([data]);
     URL.revokeObjectURL(product.previewUrl);
     setProducts(current => current.filter(item => item.id !== product.id));
     setSelectedId(null);
     setPreviewProduct(null);
-    alert(`${product.titulo} se guardó correctamente.`);
+    alert(lotRegistrationError
+      ? `${product.titulo} se guardó, pero no se pudo registrar en el lote: ${lotRegistrationError}`
+      : `${product.titulo} se guardó correctamente.`);
   };
 
   return (
@@ -196,11 +274,18 @@ export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
 
           {selected && (
             <div className="bulk-product-editor liquid-form mt-8 animate-fade-in">
-              <div className="flex items-center justify-between gap-3 mb-6">
+              <div className="flex flex-col justify-between gap-3 mb-6 sm:flex-row sm:items-center">
                 <h4 className="text-[10px] tracking-[0.25em] uppercase text-white">Configurando: {selected.titulo || "\u00A0"}</h4>
                 <span className="text-[9px] tracking-[0.15em] uppercase text-gray-500">{products.indexOf(selected) + 1} / {products.length}</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <label className="text-[9px] uppercase tracking-[0.15em] text-gray-500">
+                  LOTE DE IMPORTACIÓN
+                  <select value={selected.loteImportacionId} onChange={event => updateProduct(selected.id, { loteImportacionId: event.target.value })} className="mt-2 w-full" aria-label="Lote de importación">
+                    <option value="">Sin asignar</option>
+                    {importLots.map(lot => <option key={lot.id} value={lot.id}>{lot.nombre}</option>)}
+                  </select>
+                </label>
                 <select value={selected.categoria} onChange={event => updateProduct(selected.id, { categoria: event.target.value, linea: '', subcategoria: '' })}>
                   <option value="">SELECCIONA ATELIER, JOYERÍA...</option>
                   {Object.keys(catalog).map(category => <option key={category} value={category}>{category}</option>)}
@@ -221,9 +306,21 @@ export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
                   <option value="Black">BLACK</option>
                   <option value="White">WHITE</option>
                 </select>
-                <input type="number" min="0" step="0.01" value={selected.costo} onChange={event => updateProduct(selected.id, { costo: event.target.value, precio: (Number(event.target.value) * (1 + selected.margen / 100)).toFixed(2) })} placeholder="COSTO" />
+                <label className="text-[9px] uppercase tracking-[0.15em] text-gray-500">
+                  Costo base (página)
+                  <input type="number" min="0" step="0.01" value={selected.costo_base ?? ''} onChange={event => updateProduct(selected.id, { costo_base: event.target.value })} placeholder="COSTO BASE" className="mt-2 w-full" />
+                </label>
+                <label className="text-[9px] uppercase tracking-[0.15em] text-gray-500">
+                  Costo real (c/ adicionales)
+                  <input type="number" min="0" step="0.01" value={selected.costo} onChange={event => updateProduct(selected.id, { costo: event.target.value, precio: (Number(event.target.value) * (1 + selected.margen / 100)).toFixed(2) })} placeholder="COSTO REAL" className="mt-2 w-full" />
+                </label>
                 <input type="number" min="0" step="0.01" value={selected.precio} onChange={event => updateProduct(selected.id, { precio: event.target.value })} placeholder="PRECIO DE VENTA" />
+                <label className="text-[9px] uppercase tracking-[0.15em] text-gray-500">
+                  PORCENTAJE DEL INVERSIONISTA (%)
+                  <input type="number" min="0" max="100" step="0.01" value={selected.porcentaje_inversionista ?? 0} onChange={event => updateProduct(selected.id, { porcentaje_inversionista: event.target.value })} className="mt-2 w-full" />
+                </label>
               </div>
+              {importLotsError && <p role="alert" className="mt-4 text-[9px] tracking-[0.12em] uppercase text-amber-300">{importLotsError}</p>}
 
               {Number(selected.costo) > 0 && (
                 <div className="bulk-price-recommendations mt-6">
@@ -251,7 +348,7 @@ export default function BulkProductForm({ onSaved }: BulkProductFormProps) {
 
       {previewProduct && (
         createPortal(
-          <div className="bulk-product-preview-overlay fixed inset-0 z-[10000] flex items-center justify-center bg-transparent backdrop-blur-xl p-4" onClick={() => setPreviewProduct(null)}>
+          <div className="bulk-product-preview-overlay fixed inset-0 z-[10000] flex items-center justify-center bg-transparent backdrop-blur-xl p-2 sm:p-4" onClick={() => setPreviewProduct(null)}>
             <div className="bulk-product-card glass-panel" role="dialog" aria-modal="true" aria-label={`Vista previa de ${previewProduct.titulo}`} onClick={event => event.stopPropagation()}>
               <button type="button" onClick={() => setPreviewProduct(null)} aria-label="Cerrar vista previa" className="absolute top-3 right-4 text-white text-2xl bg-transparent border-0 cursor-pointer z-10">×</button>
               <img loading="lazy" decoding="async" src={optimizeCloudinaryUrl(previewProduct.previewUrl, 600)} alt={previewProduct.titulo} className="object-cover bg-neutral-900/40" />

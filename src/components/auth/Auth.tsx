@@ -64,7 +64,7 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-4 font-serif animate-fade-in">
       
-      <div className="glass-panel liquid-form relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-[2rem] p-6 sm:p-8 md:p-12">
+      <div className="glass-panel liquid-form relative max-h-[90dvh] w-[92vw] max-w-md overflow-y-auto overscroll-contain rounded-[2rem] p-4 sm:p-8 md:p-12">
         
         <button 
           onClick={onClose}
@@ -73,24 +73,24 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
           ×
         </button>
 
-        <div className="flex justify-center gap-8 border-b border-white/10 mb-8 pb-4 mt-2">
+        <div className="flex justify-center gap-4 sm:gap-8 border-b border-white/10 mb-6 sm:mb-8 pb-4 mt-2">
           <button 
             onClick={() => { setIsLogin(true); setErrorMsg(''); }}
-            className={`text-[10px] tracking-[0.3em] uppercase font-bold bg-transparent border-none outline-none cursor-pointer transition-colors relative ${isLogin ? 'text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]' : 'text-gray-500 hover:text-gray-300'}`}
+            className={`text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.3em] uppercase font-bold bg-transparent border-none outline-none cursor-pointer transition-colors relative ${isLogin ? 'text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]' : 'text-gray-500 hover:text-gray-300'}`}
           >
             Iniciar Sesión
             {isLogin && <div className="absolute -bottom-[17px] left-0 w-full h-[2px] bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]"></div>}
           </button>
           <button 
             onClick={() => { setIsLogin(false); setErrorMsg(''); }}
-            className={`text-[10px] tracking-[0.3em] uppercase font-bold bg-transparent border-none outline-none cursor-pointer transition-colors relative ${!isLogin ? 'text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]' : 'text-gray-500 hover:text-gray-300'}`}
+            className={`text-[9px] sm:text-[10px] tracking-[0.12em] sm:tracking-[0.3em] uppercase font-bold bg-transparent border-none outline-none cursor-pointer transition-colors relative ${!isLogin ? 'text-white drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]' : 'text-gray-500 hover:text-gray-300'}`}
           >
             Registrarse
             {!isLogin && <div className="absolute -bottom-[17px] left-0 w-full h-[2px] bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]"></div>}
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="liquid-form flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="liquid-form flex flex-col gap-4 sm:gap-6">
           
           {errorMsg && (
             <div className={`text-[9px] tracking-[0.2em] uppercase text-center mb-2 px-4 py-2 border ${errorMsg.includes('exitoso') ? 'text-[#a8b8d0] border-[#a8b8d0]/30 bg-[#a8b8d0]/10' : 'text-red-400 border-red-500/30 bg-red-500/10'}`}>
@@ -104,7 +104,7 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
               placeholder="USUARIO O EMAIL"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full text-white placeholder-gray-600 text-[10px] tracking-[0.3em] uppercase px-8 py-5 outline-none border-0 transition-colors"
+              className="w-full text-white placeholder-gray-600 text-[9px] sm:text-[10px] tracking-[0.15em] sm:tracking-[0.3em] uppercase px-5 sm:px-8 py-4 sm:py-5 outline-none border-0 transition-colors"
               style={hexagonClipPath}
             />
           </div>
@@ -115,7 +115,7 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
               placeholder="CONTRASEÑA"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full text-white placeholder-gray-600 text-[10px] tracking-[0.3em] uppercase px-8 py-5 outline-none border-0 transition-colors"
+              className="w-full text-white placeholder-gray-600 text-[9px] sm:text-[10px] tracking-[0.15em] sm:tracking-[0.3em] uppercase px-5 sm:px-8 py-4 sm:py-5 outline-none border-0 transition-colors"
               style={hexagonClipPath}
             />
           </div>
@@ -123,16 +123,16 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
           <button 
             type="submit"
             disabled={loading}
-            className="w-full bg-[#d4d4d4] hover:bg-[#e5e5e5] text-[#0a0a0a] text-[10px] font-bold tracking-[0.4em] uppercase py-5 mt-4 transition-all duration-300 border-none outline-none cursor-pointer disabled:opacity-50 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)]"
+            className="w-full bg-[#d4d4d4] hover:bg-[#e5e5e5] text-[#0a0a0a] text-[9px] sm:text-[10px] font-bold tracking-[0.18em] sm:tracking-[0.4em] uppercase py-4 sm:py-5 mt-3 sm:mt-4 transition-all duration-300 border-none outline-none cursor-pointer disabled:opacity-50 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)]"
             style={hexagonClipPath}
           >
             {loading ? 'Procesando Cristal...' : (isLogin ? 'Acceder al Atelier' : 'Forjar Nueva Cuenta')}
           </button>
         </form>
 
-        <div className="relative my-10 flex items-center justify-center">
+        <div className="relative my-6 sm:my-10 flex items-center justify-center">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20"></div>
-          <span className="px-3 text-[8px] tracking-[0.3em] text-gray-500 uppercase">O Acceder Con</span>
+          <span className="px-2 sm:px-3 text-[8px] tracking-[0.15em] sm:tracking-[0.3em] text-gray-500 uppercase">O Acceder Con</span>
           <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20"></div>
         </div>
 
@@ -140,7 +140,7 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
           <button 
             type="button"
             onClick={handleGoogleLogin}
-            className="flex w-full items-center justify-center gap-3 bg-[#2a2a2a] py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#e5e5e5] transition-colors hover:bg-[#383838] outline-none cursor-pointer border-none shadow-none"
+            className="flex w-full items-center justify-center gap-2 sm:gap-3 bg-[#2a2a2a] py-4 sm:py-5 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.3em] text-[#e5e5e5] transition-colors hover:bg-[#383838] outline-none cursor-pointer border-none shadow-none"
             style={hexagonClipPath}
           >
           <svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg">
@@ -157,7 +157,7 @@ export default function Auth({ initialIsLogin = true, onClose }: AuthProps) {
           <button
             type="button"
             onClick={continueAsGuest}
-            className="w-full border-none bg-[#2a2a2a] py-5 text-[10px] font-bold uppercase tracking-[0.3em] text-[#e5e5e5] transition-colors hover:bg-[#383838] outline-none cursor-pointer shadow-none"
+            className="w-full border-none bg-[#2a2a2a] py-4 sm:py-5 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.3em] text-[#e5e5e5] transition-colors hover:bg-[#383838] outline-none cursor-pointer shadow-none"
             style={hexagonClipPath}
           >
             Continuar como invitado

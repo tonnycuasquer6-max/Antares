@@ -207,10 +207,10 @@ export default function PretAPorter() {
         Prêt-à-Porter Personalizado
       </h2>
       
-      <div className="glass-panel flex flex-col lg:flex-row gap-8 lg:gap-16 items-center lg:items-start w-full p-6 md:p-12 rounded-[2rem]">
+      <div className="glass-panel flex min-w-0 flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-16 items-center lg:items-start w-full p-4 sm:p-6 md:p-12 rounded-[2rem]">
         
         {/* Visualizador */}
-        <div className="w-full max-w-[400px] md:max-w-[500px] lg:max-w-none lg:w-1/2 flex flex-col gap-4">
+        <div className="w-full min-w-0 max-w-[400px] md:max-w-[500px] lg:max-w-none lg:w-1/2 flex flex-col gap-4">
             <div className="flex justify-center gap-2 sm:gap-4 mb-2">
               <button 
                 type="button" 
@@ -241,7 +241,7 @@ export default function PretAPorter() {
         </div>
 
         {/* Controles */}
-        <div className="w-full max-w-[400px] md:max-w-[500px] lg:max-w-none lg:w-1/2 flex flex-col gap-8 lg:gap-10">
+        <div className="w-full min-w-0 max-w-[400px] md:max-w-[500px] lg:max-w-none lg:w-1/2 flex flex-col gap-8 lg:gap-10">
           
           <div className="flex flex-col gap-3 sm:gap-4">
             <p className="text-[8px] sm:text-[10px] tracking-[0.3em] text-gray-500 font-bold uppercase text-center lg:text-left drop-shadow-md">1. Seleccione la Prenda</p>

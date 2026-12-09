@@ -225,7 +225,7 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
   if (profileIsIncomplete) {
     return (
       <section className="w-full max-w-2xl mx-auto px-4 py-12 md:py-20 flex-grow animate-fade-in relative z-10">
-        <form onSubmit={handleProfileSubmit} className="glass-panel liquid-form p-7 md:p-12 rounded-[2rem]">
+        <form onSubmit={handleProfileSubmit} className="glass-panel liquid-form p-4 sm:p-7 md:p-12 rounded-[2rem]">
           <div className="text-center mb-10">
             <p className="text-[9px] tracking-[0.35em] uppercase text-white/50 mb-4">Bienvenido al Atelier</p>
             <h2 className="text-[15px] md:text-[20px] tracking-[0.4em] uppercase text-white font-light">Completa tu perfil</h2>
@@ -322,13 +322,13 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
           <div className="w-full border-t border-white/10 pt-10 mb-12 flex flex-col sm:flex-row justify-center gap-4 md:gap-8">
             <button 
               onClick={() => onNavigate('medidas')} 
-              className="text-[8px] md:text-[10px] tracking-[0.3em] uppercase text-white border border-white/20 px-8 py-4 hover:bg-white hover:text-black transition-all duration-500 outline-none cursor-pointer bg-transparent rounded-sm hover:shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+              className="w-full sm:w-auto text-[8px] md:text-[10px] tracking-[0.3em] uppercase text-white border border-white/20 px-8 py-4 hover:bg-white hover:text-black transition-all duration-500 outline-none cursor-pointer bg-transparent rounded-sm hover:shadow-[0_0_15px_rgba(255,255,255,0.4)]"
             >
               Configurar Medidas
             </button>
             <button 
               onClick={solicitarCambioContrasena} 
-              className="text-[8px] md:text-[10px] tracking-[0.3em] uppercase text-white border border-white/20 px-8 py-4 hover:bg-white hover:text-black transition-all duration-500 outline-none cursor-pointer bg-transparent rounded-sm hover:shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+              className="w-full sm:w-auto text-[8px] md:text-[10px] tracking-[0.3em] uppercase text-white border border-white/20 px-8 py-4 hover:bg-white hover:text-black transition-all duration-500 outline-none cursor-pointer bg-transparent rounded-sm hover:shadow-[0_0_15px_rgba(255,255,255,0.4)]"
             >
               Cambiar Contraseña
             </button>
@@ -413,7 +413,7 @@ export default function UserProfile({ onNavigate }: UserProfileProps) {
                 <button 
                   onClick={() => { void generarCatalogoPdf(); }} 
                   disabled={categoriasDescarga.length === 0}
-                  className="text-black text-[10px] md:text-[12px] font-bold tracking-[0.3em] uppercase px-8 md:px-10 py-4 md:py-5 bg-white hover:bg-gray-300 transition-all duration-300 cursor-pointer outline-none border-none shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3 rounded-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                  className="w-full sm:w-auto text-black text-[10px] md:text-[12px] font-bold tracking-[0.3em] uppercase px-8 md:px-10 py-4 md:py-5 bg-white hover:bg-gray-300 transition-all duration-300 cursor-pointer outline-none border-none shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] flex items-center justify-center gap-3 rounded-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                 >
                   <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" height="16" width="16"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                   Generar Catálogo PDF

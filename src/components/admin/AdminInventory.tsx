@@ -523,8 +523,9 @@ export default function AdminInventory() {
 
       <BulkProductForm onSaved={products => setProductos(current => [...products, ...current])} />
       
-      <div className="glass-panel inventory-glass-panel p-4 md:p-8 w-full overflow-x-auto mb-16 rounded-sm">
+      <div className="glass-panel inventory-glass-panel p-4 md:p-8 w-full overflow-hidden mb-16 rounded-sm">
         <h3 className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-gray-400 mb-6 drop-shadow-md">Stock Disponible (Proyección)</h3>
+        <div className="-mx-1 w-full overflow-x-auto px-1 touch-pan-x">
         <div className="min-w-[1000px]">
           <div className="grid grid-cols-8 gap-4 text-[10px] md:text-xs tracking-[0.3em] uppercase text-gray-500 border-b border-white/10 pb-4 mb-4 font-bold text-center">
             <div className="col-span-2 text-left pl-4">Pieza</div>
@@ -569,7 +570,10 @@ export default function AdminInventory() {
                 <div className={item.existencias === 0 ? 'text-red-400 font-bold' : 'text-white/80'} title={item.existencias === 0 ? 'Agotado' : undefined}>
                   {item.existencias}
                 </div>
-                <div className="text-gray-400">{formatCurrency.format(costo)}</div>
+                <div>
+                  <div className="text-gray-400">{formatCurrency.format(costo)}</div>
+                  <div className="mt-1 text-xs text-white/50">Base: {formatCurrency.format(Number(item.costo_base) || 0)}</div>
+                </div>
                 <div className="text-white font-bold drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]">{formatCurrency.format(precio)}</div>
                 <div className="text-[#a8b8d0] font-bold">{ganancia > 0 ? `+${formatCurrency.format(ganancia)}` : formatCurrency.format(ganancia)}</div>
                 <div className="flex items-center justify-center">
@@ -592,9 +596,10 @@ export default function AdminInventory() {
             );
           })}
         </div>
+        </div>
       </div>
 
-      <div className="glass-panel inventory-glass-panel p-4 md:p-8 w-full overflow-x-auto md:overflow-x-visible rounded-sm">
+      <div className="glass-panel inventory-glass-panel p-4 md:p-8 w-full overflow-hidden md:overflow-visible rounded-sm">
         <h3 className="text-[10px] md:text-xs tracking-[0.2em] uppercase text-white mb-6 drop-shadow-md">Dashboard Financiero · Historial de Ventas</h3>
         {errorVentas && <p role="alert" className="mb-4 text-xs text-red-400">{errorVentas}</p>}
         <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -647,7 +652,7 @@ export default function AdminInventory() {
           </div>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-6">
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           {[
             { label: 'Ingresos totales', value: resumenVentas.ingresos, Icon: DollarSign, detail: 'Ventas registradas' },
             { label: 'Costo de mercancía', value: resumenVentas.costo, Icon: Package, detail: 'COGS · costo base' },
@@ -744,7 +749,8 @@ export default function AdminInventory() {
           </div>
         </section>}
 
-        <table className="w-full table-fixed border-collapse">
+        <div className="-mx-1 w-full overflow-x-auto px-1 touch-pan-x">
+        <table className="w-full min-w-[820px] table-fixed border-collapse">
           <thead className="border-b border-white/10 text-[12px] tracking-wide uppercase text-gray-500">
             <tr className="font-bold">
               <th className="w-[28%] px-2 py-3 text-left">Pieza Vendida</th>
@@ -811,12 +817,13 @@ export default function AdminInventory() {
           )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {ventaPorDeshacer && createPortal(
         <div className="fixed inset-0 z-[99999] flex min-h-screen items-center justify-center overflow-y-auto bg-black/80 p-4" onClick={() => !deshaciendoVenta && cerrarModalDeshacer()}>
           <form
-            className="glass-panel my-auto max-h-[90vh] w-[95vw] max-w-md overflow-y-auto p-4 sm:p-6 md:p-8"
+            className="glass-panel my-auto max-h-[90dvh] w-[94vw] max-w-md overflow-y-auto p-4 sm:p-6 md:p-8"
             role="dialog"
             aria-modal="true"
             aria-labelledby="undo-sale-title"
@@ -843,7 +850,7 @@ export default function AdminInventory() {
               className="w-full border border-gray-700 bg-black px-4 py-3 text-center text-sm tracking-[0.5em] text-white outline-none placeholder:text-gray-600 focus:border-gray-400"
             />
             {errorDeshacer && <p id="undo-sale-error" role="alert" className="text-xs text-red-400 mt-3">{errorDeshacer}</p>}
-            <div className="flex justify-end gap-3 mt-6">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
               <button type="button" disabled={deshaciendoVenta} onClick={cerrarModalDeshacer} className="px-4 py-2 text-[10px] uppercase tracking-widest text-gray-400 hover:text-white disabled:opacity-50">
                 Cancelar
               </button>
@@ -861,7 +868,7 @@ export default function AdminInventory() {
           onClick={() => setIsRetirosModalOpen(false)}
         >
           <section
-            className="glass-panel my-auto max-h-[85vh] w-[95vw] max-w-2xl overflow-hidden border border-white/10 bg-black/90"
+            className="glass-panel my-auto max-h-[90dvh] w-[94vw] max-w-2xl overflow-hidden border border-white/10 bg-black/90"
             role="dialog"
             aria-modal="true"
             aria-labelledby="partner-withdrawals-title"
@@ -881,7 +888,7 @@ export default function AdminInventory() {
                 <X size={18} aria-hidden="true" />
               </button>
             </header>
-            <div className="max-h-[65vh] overflow-y-auto p-5 md:p-6">
+            <div className="max-h-[65dvh] overflow-y-auto p-5 md:p-6">
               {retirosSocio.length > 0 ? (
                 <ul className="divide-y divide-white/10">
                   {retirosSocio.map(venta => {
